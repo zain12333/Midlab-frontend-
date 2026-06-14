@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { BASE_URL, token } from "../config.js";
+import { BASE_URL, getToken } from "../config.js";
 import useFetchData from "../hooks/useFetchData.jsx";
 import defaultImg from "../assets/images/default.avif";
 import { BiEditAlt } from "react-icons/bi";
@@ -23,6 +23,7 @@ const AdminUsers = () => {
 
   const getAllUsersData = async () => {
     try {
+      const token = getToken();
       const response = await fetch(`${BASE_URL}/admin/users`, {
         method: "GET",
         headers: {

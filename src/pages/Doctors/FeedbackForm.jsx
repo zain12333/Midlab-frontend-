@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AiFillStar } from "react-icons/ai";
 import { useParams } from "react-router-dom";
-import { BASE_URL, token } from "../../config";
+import { BASE_URL, getToken } from "../../config";
 import { toast } from "react-toastify";
 import HashLoader from "react-spinners/HashLoader";
 
@@ -21,6 +21,11 @@ const FeedbackForm = () => {
       if (!rating || !reviewText) {
         setLoading(false);
         return toast.error("Rating & Review Fields  are required");
+      }
+      const token = getToken();
+      if (!token) {
+        setLoading(false);
+        return toast.error("Please login to submit a review");
       }
       const res = await fetch(`${BASE_URL}/doctors/${id}/reviews`, {
         method: "post",

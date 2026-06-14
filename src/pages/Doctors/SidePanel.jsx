@@ -1,13 +1,17 @@
 import React from "react";
 import convertTime from "../../utils/convertTime.js";
 
-import { BASE_URL, token } from "./../../config.js";
+import { BASE_URL, getToken } from "./../../config.js";
 import { toast } from "react-toastify";
 
 const SidePanel = ({ doctorId, ticketPrice, timeSlots }) => {
   const bookingHandler = async () => {
     console.log("call");
     try {
+      const token = getToken();
+      if (!token) {
+        throw new Error("Please login to book an appointment");
+      }
       const res = await fetch(
         `${BASE_URL}/bookings/checkout-session/${doctorId}`,
         {

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { BASE_URL, token } from "../config.js";
+import { BASE_URL, getToken } from "../config.js";
 import useFetchData from "../hooks/useFetchData.jsx";
 import defaultImg from "../assets/images/default.avif";
 import { BiEditAlt } from "react-icons/bi";
@@ -25,6 +25,7 @@ const AdminDoctors = () => {
 
   const getAllUsersData = async () => {
     try {
+      const token = getToken();
       const response = await fetch(`${BASE_URL}/admin/doctors`, {
         method: "GET",
         headers: {
@@ -40,6 +41,7 @@ const AdminDoctors = () => {
 
   const updateApprovalStatus = async (id, newStatus) => {
     try {
+      const token = getToken();
       const response = await fetch(`${BASE_URL}/admin/doctors/${id}`, {
         method: "PUT",
         headers: {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { BASE_URL, token } from "../config.js";
+import { BASE_URL, getToken } from "../config.js";
 import useFetchData from "../hooks/useFetchData.jsx";
 import { PiGenderFemaleBold } from "react-icons/pi";
 import { MdPayments } from "react-icons/md";
@@ -24,6 +24,7 @@ const AdminBookings = () => {
 
   const getAllUsersData = async () => {
     try {
+      const token = getToken();
       const response = await fetch(`${BASE_URL}/admin/users`, {
         method: "GET",
         headers: {
@@ -40,6 +41,7 @@ const AdminBookings = () => {
 
   const getAllDoctorsData = async () => {
     try {
+      const token = getToken();
       const response = await fetch(`${BASE_URL}/admin/doctors`, {
         method: "GET",
         headers: {

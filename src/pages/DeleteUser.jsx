@@ -2,13 +2,18 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { BASE_URL, token } from "../config";
+import { BASE_URL, getToken } from "../config";
 
 const DeleteUser = () => {
   const navigate = useNavigate();
   const { id } = useParams();
 
   const handleDelete = () => {
+    const token = getToken();
+    if (!token) {
+      toast.error("No token found. Please login first.");
+      return;
+    }
     axios
       .delete(`${BASE_URL}/admin/users/delete/${id}`, {
         headers: {

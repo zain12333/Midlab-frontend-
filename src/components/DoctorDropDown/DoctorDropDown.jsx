@@ -17,15 +17,14 @@ function DoctorsDropDown({ testName, testResult = null }) {
   };
 
   const bookAppointment = async () => {
-    console.log({ testResult });
     const payload = {
       doctorId: selectedDoctor,
-      testName: testName.testName,
-      testResult: testResult.testResult,
+      testName: typeof testName === "object" ? testName.testName : testName,
+      testResult: typeof testResult === "object" ? testResult.testResult : testResult,
       payment: "Pending",
       price: "100",
-      patientGender: loginUser.gender,
-      patientName: loginUser.name,
+      patientGender: loginUser?.gender || "other",
+      patientName: loginUser?.name || "Patient",
       bookedOn: `${new Date()}`,
     };
 

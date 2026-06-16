@@ -1,59 +1,84 @@
 import React from "react";
-import starIcon from "../../assets/images/Star.png";
 import { Link } from "react-router-dom";
 import { BsArrowRight } from "react-icons/bs";
+import { FaStar, FaMapMarkerAlt, FaUserMd } from "react-icons/fa";
+import starIcon from "../../assets/images/Star.png";
 
 const DoctorCard = ({ doctor }) => {
-  const {
-    name,
-    avgRating,
-    totalRating,
-    photo,
-    specialization,
-    experiences,
-    // totalPatients,
-    // hospital,
-  } = doctor;
+  const { _id, name, avgRating, totalRating, photo, specialization, experiences } = doctor;
+
+  const hospital = experiences?.[0]?.hospital || null;
+
+  // Initials fallback when no photo
+  const initials = name
+    ? name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)
+    : "DR";
+
   return (
-    <div className="p-3 lg:p-5">
-      <div>
-        <img src={photo} className="w-full" alt="" />
-      </div>
-      <h2 className="text-[18px] leading-[30px] lg:text-[26px] lg:leading-9 text-headingColor font-[700] mt-3 mg:mt-5">
-        {name}
-      </h2>
-
-      <div className="mt-2 lg:mt-4 flex items-center justify-between">
-        <span className="bg-[#CCF0F3] text-irisBlueColor py-1 px-2 lg:py-2 lg:px-6 text-[12px] leading-4 lg:text-[16px] lg:leading-7 font-semibold rounded">
-          {specialization}
-        </span>
-        <div className="flex items-center gap-[6px]">
-          <span className="flex items-center gap-[6px] text-[14px] leading-6 lg:text-[16px] lg:leading-7 font-semibold text-headingColor">
-            <img src={starIcon} alt="" /> {avgRating}
-          </span>
-          <span className="text-[14px] leading-6 lg:text-[16px] lg:leading-7 font-[400] text-textColor">
-            ({totalRating})
-          </span>
-        </div>
-      </div>
-
-      <div className="mt-[18px] lg:mt-5 flex items-center justify-between">
-        <div>
-          {/* <h3 className="text-[16px] leading-7 lg:text-[18px] lg:leading-[30px] font-semibold text-textColor">
-            {totalPatients} + patients
-          </h3> */}
-          <p className="text-[14px] leading-6 font-[400] text-textColor">
-            At {experiences && experiences[0]?.hospital}
-          </p>
-        </div>
-        <Link
-          to={`/doctors/${doctor._id}`}
-          className="w-[44px] h-[44px] rounded-full border border-solid border-[#181A1E] flex items-center justify-center group hover:bg-primaryColor hover:border-none"
-        >
-          <BsArrowRight
-            className="group-hover:text-white w-6 h-5"
+    <div className="group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-gray-100 hover:border-primaryColor transition-all duration-300 overflow-hidden flex flex-col">
+      {/* Photo */}
+      <div className="relative h-52 bg-gradient-to-br from-blue-50 to-indigo-100 overflow-hidden flex items-center justify-center">
+        {photo ? (
+          <img
+            src={photo}
+            alt={name}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
-        </Link>
+        ) : (
+          <div className="w-24 h-24 rounded-full bg-primaryColor flex items-center justify-center text-white text-3xl font-bold shadow-lg">
+            {initials}
+          </div>
+        )}
+
+        {/* Specialization badge overlay */}
+        {specialization && (
+          <span className="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm text-irisBlueColor text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
+            {specialization}
+          </span>
+        )}
+      </div>
+
+      {/* Body */}
+      <div className="p-5 flex flex-col flex-1">
+        {/* Name */}
+        <h2 className="text-[18px] font-bold text-headingColor leading-tight mb-1 group-hover:text-primaryColor transition-colors">
+          {name}
+        </h2>
+
+        {/* Rating */}
+        <div className="flex items-center gap-1 mb-3">
+          <img src={starIcon} alt="star" className="w-4 h-4" />
+          <span className="text-sm font-semibold text-headingColor">
+            {avgRating ? Number(avgRating).toFixed(1) : "0.0"}
+          </span>
+          <span className="text-sm text-textColor">({totalRating || 0} reviews)</span>
+        </div>
+
+        {/* Hospital */}
+        <div className="flex items-center gap-2 text-textColor text-sm mb-4 min-h-[20px]">
+          {hospital ? (
+            <>
+              <FaMapMarkerAlt className="text-primaryColor flex-shrink-0" size={13} />
+              <span className="truncate">{hospital}</span>
+            </>
+          ) : (
+            <>
+              <FaUserMd className="text-gray-300 flex-shrink-0" size={13} />
+              <span className="text-gray-300">Hospital not listed</span>
+            </>
+          )}
+        </div>
+
+        {/* CTA */}
+        <div className="mt-auto flex items-center justify-between">
+          <span className="text-xs text-textColor font-medium">View Profile</span>
+          <Link
+            to={`/doctors/${_id}`}
+            className="w-10 h-10 rounded-full border-2 border-[#181A1E] flex items-center justify-center group-hover:bg-primaryColor group-hover:border-primaryColor transition-all duration-200"
+          >
+            <BsArrowRight className="text-[#181A1E] group-hover:text-white w-5 h-4 transition-colors" />
+          </Link>
+        </div>
       </div>
     </div>
   );

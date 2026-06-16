@@ -10,6 +10,7 @@ import DoctorDetails from "../pages/Doctors/DoctorDetails";
 import { Routes, Route } from "react-router-dom";
 import MyAccount from "../Dashboard/user-account/MyAccount";
 import Dashboard from "../Dashboard/doctor-account/Dashboard";
+import AssistantDashboard from "../Dashboard/assistant-account/AssistantDashboard.jsx";
 import ProtectedRoute from "./ProtectedRoute";
 import CheckoutSuccess from "../pages/CheckoutSuccess";
 import { services } from "../assets/data/services.js";
@@ -31,24 +32,35 @@ const Routers = () => {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password/:id/:token" element={<ResetPassword />} />
 
-
       <Route
         path="/services"
         element={
-          <ProtectedRoute allowedRoles={["patient", "doctor", "admin"]}>
+          <ProtectedRoute allowedRoles={["patient", "doctor", "admin", "assistant"]}>
             <Services />
           </ProtectedRoute>
         }
       />
+
       <Route path="/checkout-success" element={<CheckoutSuccess />} />
+
       <Route
         path="/users/profile/me"
         element={
-          <ProtectedRoute allowedRoles={["patient"]}>
+          <ProtectedRoute allowedRoles={["patient", "assistant"]}>
             <MyAccount />
           </ProtectedRoute>
         }
       />
+
+      <Route
+        path="/assistant/profile/me"
+        element={
+          <ProtectedRoute allowedRoles={["assistant"]}>
+            <AssistantDashboard />
+          </ProtectedRoute>
+        }
+      />
+
       <Route
         path="/doctors/profile/me"
         element={
@@ -57,12 +69,13 @@ const Routers = () => {
           </ProtectedRoute>
         }
       />
+
       {/* Dynamically create routes for each disease */}
       {services.map((service) => (
         <Route
           key={service.id}
           path={`/disease/${service.id}`}
-          element={<DiseasePage service={service} />} // Pass the service data to the DiseasePage component
+          element={<DiseasePage service={service} />}
         />
       ))}
     </Routes>

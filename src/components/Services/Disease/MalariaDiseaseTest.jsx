@@ -2,122 +2,100 @@ import React, { useState } from "react";
 import axios from "axios";
 import { BASE_URL } from "../../../config";
 import DcotorsDropDown from "../../DoctorDropDown/DoctorDropDown";
+import PredictionResult from "./PredictionResult";
 
 const MalariaDiseaseTest = () => {
-  const [imagePreview, setImagePreview] = useState("");
-  const [selectedImage, setSelectedImage] = useState(null);
+  const [inputData, setInputData] = useState({
+    symptoms: "",
+    "Age": "",
+    "Travel History to Malaria-Endemic Area (Yes/No)": "",
+    "Duration of Fever (days)": "",
+    "Temperature (°C)": "",
+    "Chills (Yes/No)": "",
+    "Sweating (Yes/No)": "",
+    "Headache (Yes/No)": "",
+    "Nausea or Vomiting (Yes/No)": "",
+    "Muscle Pain (Yes/No)": "",
+  });
   const [prediction, setPrediction] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [formError, setFormError] = useState("");
 
-  const handleImagePreview = (event) => {
-    if (event.target.files && event.target.files[0]) {
-      const reader = new FileReader();
-
-      reader.onload = function (e) {
-        setImagePreview(e.target.result);
-        setSelectedImage(event.target.files[0]);
-      };
-
-      reader.readAsDataURL(event.target.files[0]);
-    }
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setInputData({ ...inputData, [name]: value });
+    setFormError("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!selectedImage) {
-      setFormError("Please select an image.");
+    if (!inputData.symptoms.trim()) {
+      setFormError("Please describe the patient's symptoms.");
       return;
     }
+    setIsLoading(true);
+    setFormError("");
     try {
-      const formData = new FormData();
-      formData.append("image", selectedImage);
-      const response = await axios.post(
-        `${BASE_URL}/predict-malaria`,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-      let pred = response.data.prediction;
-      console.log("Prediction:", pred);
-      let threshold = 0.999;
-      let threshold1 = 0.96;
-      let classification =
-        pred[1] >= threshold || pred[0] >= threshold1 ? 1 : 0;
-      console.log("Classification:", classification);
-      setPrediction(classification);
+      const response = await axios.post(`${BASE_URL}/predict-malaria`, { data: inputData });
+      setPrediction(response.data.data);
     } catch (error) {
+      setFormError("Prediction failed. Please try again.");
       console.error("Error:", error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
+  const isUnhealthy = prediction?.prediction?.toLowerCase().includes("detected") ||
+    prediction?.riskLevel === "High";
+
   return (
-    <div className="m-5 flex flex-col justify-center items-center h-screen w-screen">
-      <div className="w-full md:w-1/2 lg:w-1/2">
-        <form
-          className="bg-white shadow-lg shadow-gray-500 rounded px-8 pt-6 pb-8 mb-4"
-          onSubmit={handleSubmit}
-          encType="multipart/form-data"
-        >
-          <h1 className="text-center font-bold text-3xl mb-5">
-            Malaria Predictor
-          </h1>
-          <div className="mb-4">
-            <h3 className="text-center font-bold text-2xl mb-2">
-              Please upload the image of the cell
-            </h3>
-            <input
-              onChange={handleImagePreview}
-              type="file"
-              name="image"
-              accept="image/*"
-              className="py-2 px-4 w-full rounded-md border border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
-            />
-          </div>
-          {imagePreview && (
-            <div className="mb-4">
-              <img
-                className="mx-auto"
-                src={imagePreview}
-                alt="UPLOADED IMAGE WILL APPEAR HERE"
-                style={{ height: "300px", width: "500px" }}
-              />
+    <div className="m-5 flex flex-col justify-center items-center w-full">
+      <div className="w-full md:w-2/3">
+        <div className="bg-white shadow-lg shadow-gray-500 rounded px-8 pt-6 pb-8 mb-4">
+          <h1 className="text-center font-bold text-3xl mb-5">Malaria Predictor</h1>
+          <p className="text-center text-gray-500 mb-6 text-sm">
+            Powered by OpenAI GPT-4o-mini — describe symptoms and clinical indicators below.
+          </p>
+
+          <form onSubmit={handleSubmit}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {Object.entries(inputData).map(([name, value]) => (
+                <div key={name} className="col-span-1">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{name}</label>
+                  <input
+                    className="border border-gray-300 rounded p-2 w-full focus:border-indigo-500 focus:ring-indigo-500"
+                    type="text"
+                    name={name}
+                    placeholder={name === "symptoms" ? "e.g. fever, chills, headache, sweating" : name}
+                    value={value}
+                    onChange={handleInputChange}
+                  />
+                </div>
+              ))}
             </div>
-          )}
-          <div className="text-center">
-            <button
-              type="submit"
-              className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-            >
-              Predict
-            </button>
-          </div>
-        </form>
-        {prediction !== null && (
-          <div className="mt-3">
-            <div
-              className={`${
-                prediction == 1
-                  ? "bg-red-400 text-red-800"
-                  : "bg-green-400 text-green-800"
-              } rounded-md p-4`}
-            >
-              <h3 className="text-center text-2xl">
-                {prediction == 1
-                  ? "This cell is an Infected Malerial Cell."
-                  : `This cell is not Infected.`}
-              </h3>
+
+            {formError && <div className="text-red-500 mt-4">{formError}</div>}
+
+            <div className="text-center mt-6">
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-8 rounded focus:outline-none focus:shadow-outline"
+              >
+                {isLoading ? "Analyzing..." : "Predict"}
+              </button>
             </div>
-          </div>
-        )}
+          </form>
+        </div>
+
+        {prediction && <PredictionResult data={prediction} />}
       </div>
-      <div>
-        <DcotorsDropDown
-          testName={"Malaria Disease"}
-          testResult={prediction === 1 ? "Unhealthy" : "Healthy"}
-        />
-      </div>
+
+      <DcotorsDropDown
+        testName="Malaria Disease"
+        testResult={isUnhealthy ? "Unhealthy" : "Healthy"}
+      />
     </div>
   );
 };

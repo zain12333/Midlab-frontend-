@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import { BASE_URL } from "../../../config";
 import DcotorsDropDown from "../../DoctorDropDown/DoctorDropDown";
+import PredictionResult from "./PredictionResult";
 
 const LiverDiseaseTest = () => {
   const [inputData, setInputData] = useState({
@@ -14,9 +15,10 @@ const LiverDiseaseTest = () => {
     "Total Protiens": "",
     Albumin: "",
     "Albumin and Globulin Ratio": "",
-    "Gender(Male: 1, Female: 0)": "",
+    "Gender (Male: 1, Female: 0)": "",
   });
   const [prediction, setPrediction] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
   const [formError, setFormError] = useState("");
 
   const handleInputChange = (e) => {
@@ -27,30 +29,31 @@ const LiverDiseaseTest = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // Check if any field is empty
-    const isFormFilled = Object.values(inputData).every(
-      (value) => value.trim() !== ""
-    );
+    const isFormFilled = Object.values(inputData).every((v) => v.trim() !== "");
     if (!isFormFilled) {
       setFormError("Please fill out all fields.");
       return;
     }
+    setIsLoading(true);
+    setFormError("");
     try {
-      const response = await axios.post(`${BASE_URL}/liver`, {
-        data: inputData,
-      });
-      setPrediction(response.data.prediction);
+      const response = await axios.post(`${BASE_URL}/liver`, { data: inputData });
+      setPrediction(response.data.data);
     } catch (error) {
+      setFormError("Prediction failed. Please try again.");
       console.error("Error:", error);
+    } finally {
+      setIsLoading(false);
     }
   };
+
+  const isUnhealthy = prediction?.prediction?.toLowerCase().includes("detected");
+
   return (
     <div className="m-5 row mb-32">
       <div className="col-md-2"></div>
       <div className="col-md-8">
-        <h1 className="text-center text-3xl font-bold mb-8">
-          Liver Disease Predictor
-        </h1>
+        <h1 className="text-center text-3xl font-bold mb-8">Liver Disease Predictor</h1>
         <div className="card border border-black rounded-lg p-8">
           <form className="form-horizontal" onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -60,43 +63,30 @@ const LiverDiseaseTest = () => {
                     className="border border-black p-2 w-full"
                     type="text"
                     name={name}
-                    placeholder={`${name}`}
+                    placeholder={name}
                     value={value}
                     onChange={handleInputChange}
                   />
                 </div>
               ))}
-              {/* Form error message */}
-              {formError && (
-                <div className="text-red-500 mb-4">{formError}</div>
-              )}
             </div>
-            {/* Submit button */}
-            <input
+            {formError && <div className="text-red-500 mt-4">{formError}</div>}
+            <button
               type="submit"
+              disabled={isLoading}
               className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full w-full mt-3"
-              value="Predict"
-            />
-          </form>
-          {/* Prediction result */}
-          {prediction !== null && (
-            <div
-              className={`mt-3 ${
-                prediction.includes("[1]") ? "bg-red-400" : "bg-green-400"
-              } text-2xl`}
             >
-              <h3 className="text-center">
-                {prediction.includes("[1]")
-                  ? "Sorry! Please consult your doctor."
-                  : "Great! You are HEALTHY."}
-              </h3>
-            </div>
-          )}
+              {isLoading ? "Analyzing..." : "Predict"}
+            </button>
+          </form>
+
+          {prediction && <PredictionResult data={prediction} />}
         </div>
       </div>
+
       <DcotorsDropDown
-        testName={"Diabetes Disease Predictor"}
-        testResult={prediction?.includes("[1]") ? "Unhealthy" : "Healthy"}
+        testName="Liver Disease Predictor"
+        testResult={isUnhealthy ? "Unhealthy" : "Healthy"}
       />
     </div>
   );

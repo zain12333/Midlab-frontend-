@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import DiabetesTest from "./DiabetesTest";
 import HeartDiseaseTest from "./HeartDiseaseTest";
 import KidneyDiseaseTest from "./KidneyDiseaseTest.jsx";
@@ -6,17 +6,8 @@ import LiverDiseaseTest from "./LiverDiseaseTest.jsx";
 import BreastCancerDiseaseTest from "./BreastCancerDiseaseTest.jsx";
 import MalariaDiseaseTest from "./MalariaDiseaseTest.jsx";
 import PneumoniaDiseaseTest from "./PneumoniaDiseaseTest.jsx";
-import ResultComponent from "./ResultComponent";
 
 const DiseasePage = ({ service }) => {
-  const [prediction, setPrediction] = useState(null);
-  const handlePrediction = (pred) => {
-    setPrediction(pred);
-  };
-
-  console.log(service.id);
-
-  // Render the appropriate disease component based on the URL parameter
   switch (service.id) {
     case "1":
       return <DiabetesTest />;
@@ -29,19 +20,9 @@ const DiseasePage = ({ service }) => {
     case "5":
       return <BreastCancerDiseaseTest />;
     case "6":
-      return (
-        <>
-          <MalariaDiseaseTest onPrediction={handlePrediction} />
-          {prediction !== null && <ResultComponent prediction={prediction} />}
-        </>
-      );
+      return <MalariaDiseaseTest />;
     case "7":
-      return (
-        <>
-          <PneumoniaDiseaseTest onPrediction={handlePrediction} />
-          {prediction !== null && <ResultComponent prediction={prediction} />}
-        </>
-      );
+      return <PneumoniaDiseaseTest />;
     default:
       return <div>No such disease found</div>;
   }

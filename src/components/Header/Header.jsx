@@ -91,18 +91,26 @@ const Header = () => {
             {token && user ? (
               <div>
                 <Link
-                  to={`${
+                  to={
                     role === "doctor"
                       ? "/doctors/profile/me"
+                      : role === "assistant"
+                      ? "/assistant/profile/me"
                       : "/users/profile/me"
-                  }`}
+                  }
                 >
-                  <figure className="w-[35px] h-[35px] rounded-full cursor-pointer">
-                    <img
-                      src={user?.photo}
-                      alt="User"
-                      className="w-full rounded-full"
-                    />
+                  <figure className="w-[35px] h-[35px] rounded-full cursor-pointer border-2 border-primaryColor overflow-hidden">
+                    {user?.photo ? (
+                      <img
+                        src={user.photo}
+                        alt={user.name || "User"}
+                        className="w-full h-full rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full rounded-full bg-primaryColor flex items-center justify-center text-white font-bold text-sm">
+                        {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                      </div>
+                    )}
                   </figure>
                 </Link>
               </div>

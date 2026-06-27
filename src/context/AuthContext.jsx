@@ -8,15 +8,24 @@ const parseJSON = (value) => {
   }
 };
 
+const getStringFromLocalStorage = (key) => {
+  const value = localStorage.getItem(key);
+  if (!value || value === "null") return null;
+  return value;
+};
+
 const getUserFromLocalStorage = () => {
   const user = localStorage.getItem("user");
   return user ? parseJSON(user) : null;
 };
 
+const getTokenFromLocalStorage = () => getStringFromLocalStorage("token");
+const getRoleFromLocalStorage = () => getStringFromLocalStorage("role");
+
 const initialState = {
   user: getUserFromLocalStorage(),
-  role: localStorage.getItem("role") || null,
-  token: localStorage.getItem("token") || null,
+  role: getRoleFromLocalStorage(),
+  token: getTokenFromLocalStorage(),
 };
 
 export const authContext = createContext(initialState);
@@ -47,14 +56,47 @@ const authReducer = (state, action) => {
   }
 };
 
+const isTokenExpired = (token) => {
+  if (!token) return false;
+
+  try {
+    const [, payload] = token.split(".");
+    if (!payload) return true;
+
+    const decoded = JSON.parse(atob(payload));
+    return decoded.exp ? decoded.exp * 1000 < Date.now() : false;
+  } catch (error) {
+    return true;
+  }
+};
+
 export const AuthContextProvider = ({ children }) => {
   const [state, dispatch] = useReducer(authReducer, initialState);
 
   useEffect(() => {
-    localStorage.setItem("user", JSON.stringify(state.user));
-    localStorage.setItem("token", state.token);
-    localStorage.setItem("role", state.role);
-  }, [state]);
+    if (state.token && isTokenExpired(state.token)) {
+      dispatch({ type: "LOGOUT" });
+      return;
+    }
+
+    if (state.user !== null) {
+      localStorage.setItem("user", JSON.stringify(state.user));
+    } else {
+      localStorage.removeItem("user");
+    }
+
+    if (state.token !== null) {
+      localStorage.setItem("token", state.token);
+    } else {
+      localStorage.removeItem("token");
+    }
+
+    if (state.role !== null) {
+      localStorage.setItem("role", state.role);
+    } else {
+      localStorage.removeItem("role");
+    }
+  }, [state.user, state.token, state.role]);
 
   return (
     <authContext.Provider
